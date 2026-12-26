@@ -71,7 +71,7 @@ section,details{border-radius:22px;padding:20px 16px;margin-bottom:16px;box-shad
 button{border:0;border-radius:980px;background:var(--line);color:var(--ink)}
 button.on{background:var(--ink);color:#fff}
 button.primary{background:var(--accent);color:#fff}
-input,textarea,select{border:1px solid #d2d2d7;border-radius:12px;background:#fff}
+input,textarea,select{border:1px solid #d2d2d7;border-radius:12px;background:#fff;color:var(--ink);color-scheme:light}
 li{border-top-color:var(--line);padding:14px 0}
 .num{background:var(--accent)}
 .acts button,.acts a{border:0;border-radius:980px;background:var(--bg);color:var(--accent);padding:6px 12px}
@@ -140,9 +140,9 @@ li{border-top-color:var(--line);padding:14px 0}
 <section>
 <h2>장소 추가</h2>
 <div class="row"><input id="newName" placeholder="장소 이름"></div>
-<div id="newTimes"></div>
 <div class="row" style="align-items:center"><span style="flex:0 0 auto">이동</span><select id="mvMode" aria-label="이동수단"><option>도보</option><option>택시</option><option>버스</option><option>자동차</option><option>기차</option></select><select id="mvDur" aria-label="이동시간" style="flex:1"><option value="0">이동시간 없음</option></select></div>
-<div class="row"><button id="searchBtn" style="flex:1">지도에서 검색</button><button id="addBtn" class="primary" style="flex:1">이름만 추가</button></div>
+<div id="newTimes"></div>
+<div class="row"><button id="searchBtn" style="flex:1">지도에서 검색</button><button id="addBtn" class="primary" style="flex:1">추가</button></div>
 <div id="results"></div>
 </section>
 
@@ -242,10 +242,10 @@ async function searchOsm(q){
   const res=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=kr&accept-language=ko&viewbox=128.6,37.95,129.15,37.5&q="+encodeURIComponent(q));
   if(!res.ok)throw 0;
   const list=await res.json();
-  if(!list.length)note("검색 결과가 없어요. 짧은 이름이나 주소로 다시 찾거나 '이름만 추가'를 눌러 주세요.");
+  if(!list.length)note("검색 결과가 없어요. 짧은 이름이나 주소로 다시 찾아 주세요.");
   else $("results").replaceChildren(...list.map(p=>{
    const name=p.name||p.display_name.split(",")[0];
-   return el("button",{textContent:name+" · "+p.display_name,onclick(){add({...draft,name,memo:"",address:p.display_name,lat:+p.lat,lng:+p.lon})}})}));
+   return el("button",{textContent:name+" · "+p.display_name,onclick(){selectPlace({name,address:p.display_name,lat:+p.lat,lng:+p.lon},this)}})}));
  }catch(e){note("이 화면에서는 검색이 안 돼요. 파일을 브라우저에서 열거나 웹에 올려 주세요.")}
  finally{setTimeout(()=>searching=false,1000)}
 }
@@ -278,11 +278,17 @@ function timeRow(it,changed){
  const end=picker(it.end||"","종료",v=>{it.end=v;changed()});
  end.querySelectorAll("select").forEach(x=>x.disabled=!it.useEnd);
  const box=el("input",{type:"checkbox",checked:!!it.useEnd,onchange(){it.useEnd=this.checked;changed()}});
- const row=el("div",{className:"times"},el("span",{},"시작 ",picker(it.time,"시작",v=>{it.time=v;changed()})),el("span",{},el("label",{},box,"종료"),end));
- if(it.useEnd&&it.time&&it.end&&it.end<it.time)row.append(el("span",{className:"warn",textContent:"종료가 시작보다 빨라요"}));
+ const row=el("div",{className:"times"},el("span",{},"도착 ",picker(it.time,"도착",v=>{it.time=v;changed()})),el("span",{},el("label",{},box,"종료"),end));
+ if(it.useEnd&&it.time&&it.end&&it.end<it.time)row.append(el("span",{className:"warn",textContent:"종료가 도착보다 빨라요"}));
  return row;
 }
 let draft={time:"",end:"",useEnd:false};
+let selectedPlace=null;
+function selectPlace(place,button){
+ selectedPlace=place;$("newName").value=place.name;
+ [...$("results").querySelectorAll("button")].forEach(b=>b.classList.remove("on"));
+ button.classList.add("on");
+}
 function renderDraft(){$("newTimes").replaceChildren(timeRow(draft,renderDraft))}
 const isMove=it=>it.type==="move";
 const label=(list,it)=>isMove(it)?"→":list.filter(x=>!isMove(x)).indexOf(it)+1;
@@ -400,13 +406,15 @@ function moveForm(it){
  return el("div",{className:"times"},mode,dur,el("button",{textContent:"넣기",onclick(){if(addMove(data.days[day],it,mode.value,+dur.value)){save();render();toast("이동을 넣었어요.")}}}));
 }
 function add(item){
+ selectedPlace=null;
  const travel=+$("mvDur").value;
  const list=data.days[day];list.push(item);
  if(travel&&!addMove(list,item,$("mvMode").value,travel)){list.pop();return}
  save();$("mvDur").value="0";
  $("newName").value="";draft={time:"",end:"",useEnd:false};renderDraft();$("results").replaceChildren();render();
 }
-$("addBtn").onclick=()=>{const n=$("newName").value.trim();if(n)add({...draft,name:n,memo:""});else $("newName").focus()};
+$("newName").oninput=()=>{selectedPlace=null;[...$("results").querySelectorAll("button")].forEach(b=>b.classList.remove("on"))};
+$("addBtn").onclick=()=>{const n=$("newName").value.trim();if(selectedPlace)add({...draft,...selectedPlace,memo:""});else if(n)add({...draft,name:n,memo:""});else $("newName").focus()};
 $("searchBtn").onclick=()=>{
  const q=$("newName").value.trim();
  if(!q)return $("newName").focus();
@@ -415,7 +423,7 @@ $("searchBtn").onclick=()=>{
  places.keywordSearch(q,(r,st)=>{
   if(st!==kakao.maps.services.Status.OK)return $("results").replaceChildren(el("small",{textContent:"검색 결과가 없어요. 이름을 확인해 주세요."}));
   $("results").replaceChildren(...r.slice(0,5).map(p=>el("button",{textContent:p.place_name+" · "+(p.road_address_name||p.address_name),
-   onclick(){add({...draft,name:p.place_name,memo:"",lat:+p.y,lng:+p.x})}})));
+   onclick(){selectPlace({name:p.place_name,lat:+p.y,lng:+p.x},this)}})));
  });
 };
 
