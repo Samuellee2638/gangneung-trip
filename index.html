@@ -295,7 +295,7 @@ function render(){
  $("list").replaceChildren(...data.days[day].map((it,i)=>{
   const times=timeRow(it,()=>{save();render()});
   const memo=el("input",{value:it.memo,placeholder:"메모",oninput(){it.memo=this.value;save()}});
-  const link=el("a",{textContent:"네이버 지도",target:"_blank",rel:"noopener",href:"https://map.naver.com/p/search/"+encodeURIComponent(it.name.includes("강릉")?it.name:"강릉 "+it.name)});
+  const link=el("a",{textContent:"네이버 지도",target:"_blank",rel:"noopener",href:naver(it.name)});
   const acts=el("div",{className:"acts"},
    ...(isMove(it)?[]:[link,el("button",{textContent:"앞에 이동 넣기",onclick(){
     const li=this.closest("li"),open=li.querySelector(".mvform");
@@ -314,7 +314,7 @@ function render(){
 }
 const mins=t=>+t.slice(0,2)*60+ +t.slice(3);
 const clock=m=>pad(Math.floor(m/60))+":"+pad(m%60);
-const naver=n=>"https://map.naver.com/p/search/"+encodeURIComponent(n.includes("강릉")?n:"강릉 "+n);
+const naver=n=>"https://map.naver.com/p/search/"+encodeURIComponent(n);
 const range=it=>it.time?it.time+(it.useEnd&&it.end>it.time?" ~ "+it.end:""):"시간 미정";
 function showDetail(it,i){
  const box=$("detail");box.hidden=false;
@@ -376,7 +376,7 @@ function draw(){
  const bounds=new kakao.maps.LatLngBounds(),path=[],shown=day;
  data.days[day].forEach((it,i)=>{
   if(it.lat==null){
-   if(!isMove(it)&&!it.tried&&it.name!=="점심"){it.tried=true;places.keywordSearch(it.name.includes("강릉")?it.name:"강릉 "+it.name,(r,st)=>{
+   if(!isMove(it)&&!it.tried&&it.name!=="점심"){it.tried=true;places.keywordSearch(it.name,(r,st)=>{
     if(st===kakao.maps.services.Status.OK){it.lat=+r[0].y;it.lng=+r[0].x;save();if(shown===day)draw()}})}
    return;
   }
@@ -411,9 +411,9 @@ $("searchBtn").onclick=()=>{
  const q=$("newName").value.trim();
  if(!q)return $("newName").focus();
  if(!kakaoKey())return searchOsm(q);
- if(!places)return toast("지도를 아직 불러오지 못했어요.");
- places.keywordSearch(q.includes("강릉")?q:"강릉 "+q,(r,st)=>{
-  if(st!==kakao.maps.services.Status.OK)return $("results").replaceChildren(el("small",{textContent:"검색 결과가 없어요."}));
+ if(!places){toast("카카오 지도가 연결되지 않아 다른 검색을 써요.");return searchOsm(q)}
+ places.keywordSearch(q,(r,st)=>{
+  if(st!==kakao.maps.services.Status.OK)return $("results").replaceChildren(el("small",{textContent:"검색 결과가 없어요. 이름을 확인해 주세요."}));
   $("results").replaceChildren(...r.slice(0,5).map(p=>el("button",{textContent:p.place_name+" · "+(p.road_address_name||p.address_name),
    onclick(){add({...draft,name:p.place_name,memo:"",lat:+p.y,lng:+p.x})}})));
  });
