@@ -52,19 +52,66 @@ body{padding-bottom:76px}
 .col{position:relative;border-left:1px solid #e6edf1;background:repeating-linear-gradient(to bottom,#e6edf1 0 1px,transparent 1px 56px)}
 .ev{position:absolute;overflow:hidden;text-align:left;padding:2px 5px;font-size:12px;line-height:1.3;border:1px solid #fff;border-radius:7px}
 .c0{background:#d5ecf6}.c1{background:#fde6c8}.c2{background:#dcefd6}.c3{background:#eadcf5}.c4{background:#fbdada}
-.ev.open{border:1px dashed #5a6b78}
+
 .ev b{display:block;font-weight:600}
 .pre{white-space:pre-wrap;margin:0}
 #detail a{color:#12698f}
 .ev.mv{background:repeating-linear-gradient(45deg,#e3e8ec 0 5px,#f4f6f8 5px 10px);border:1px solid #b9c5ce;color:#44535f}
 li.moving .num{background:#8495a2}
+
+/* 디자인: 여백 넓은 화면 + 승차권 */
+:root{--bg:#f5f5f7;--ink:#1d1d1f;--sub:#6e6e73;--line:#e8e8ed;--accent:#c2500a}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+main{padding:20px 16px}
+h1{font-size:34px;line-height:1.15;letter-spacing:-.035em;margin:10px 0 6px;overflow-wrap:anywhere}
+h2{font-size:21px;letter-spacing:-.025em;margin-bottom:14px}
+small,.sub{color:var(--sub)}
+section,details{border-radius:22px;padding:20px 16px;margin-bottom:16px;box-shadow:none}
+.tabs{background:rgba(245,245,247,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+button{border:0;border-radius:980px;background:var(--line);color:var(--ink)}
+button.on{background:var(--ink);color:#fff}
+button.primary{background:var(--accent);color:#fff}
+input,textarea,select{border:1px solid #d2d2d7;border-radius:12px;background:#fff}
+li{border-top-color:var(--line);padding:14px 0}
+.num{background:var(--accent)}
+.acts button,.acts a{border:0;border-radius:980px;background:var(--bg);color:var(--accent);padding:6px 12px}
+.acts button.danger{background:#b3261e;color:#fff}
+#map{border-radius:22px}
+.pin{background:var(--accent)}
+.bottom{background:rgba(255,255,255,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line)}
+.bottom button{max-width:300px;margin:0 auto}
+.hd{border-bottom:1px solid var(--ink)}
+.col{border-left-color:var(--line);background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 56px)}
+.ev{border-radius:10px;border:0;border-left:3px solid}
+.ev.open{border-left-style:dashed}
+.ev.mv{border-color:#8e8e93}
+.c0{background:#fff0e3;border-color:#e8711c}.c1{background:#e8f1fd;border-color:#0071e3}.c2{background:#e9f6ec;border-color:#2e8b57}.c3{background:#f2ecfb;border-color:#7d55c7}.c4{background:#fdebf0;border-color:#c93c6b}
+.ev.c0,.ev.c1,.ev.c2,.ev.c3,.ev.c4{border-left-width:3px}
+.ticket{background:#fff;border-radius:24px;margin-bottom:16px}
+.t-main{padding:22px 22px 16px}
+.t-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.t-label{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--accent)}
+#dday:not(:empty){background:var(--accent);color:#fff;border-radius:980px;padding:4px 12px;font-size:14px}
+#vDates{margin:0;color:var(--sub);font-size:16px}
+.t-cut{position:relative;border-top:2px dashed #d2d2d7;margin:0 18px}
+.t-cut::before,.t-cut::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.t-cut::before{left:-29px}.t-cut::after{right:-29px}
+.t-stub{display:flex;justify-content:space-between;align-items:center;padding:16px 22px 18px;font-weight:700;font-size:18px}
+.t-stub i{width:110px;height:30px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 9px,var(--ink) 9px 12px,transparent 12px 14px)}
 </style>
 </head>
 <body>
 <main>
 <div id="view">
+<header class="ticket">
+<div class="t-main">
+<div class="t-row"><span class="t-label">TRAVEL TICKET</span><b id="dday"></b></div>
 <h1 id="vTitle"></h1>
-<p class="sub"><span id="vDates"></span> <b id="dday"></b></p>
+<p id="vDates"></p>
+</div>
+<div class="t-cut"></div>
+<div class="t-stub"><span id="vNights"></span><i aria-hidden="true"></i></div>
+</header>
 <nav class="tabs" id="vTabs"></nav>
 <div id="map"></div>
 <section>
@@ -184,7 +231,7 @@ function drawOsm(){
   path.push([it.lat,it.lng]);
   L.marker([it.lat,it.lng],{title:it.name,icon:L.divIcon({className:"",iconSize:[28,28],html:'<div class="pin">'+label(data.days[day],it)+'</div>'})}).addTo(marks);
  });
- if(path.length){L.polyline(path,{color:"#12698f",weight:3}).addTo(marks);lmap.fitBounds(path,{padding:[30,30],maxZoom:15})}
+ if(path.length){L.polyline(path,{color:"#c2500a",weight:3}).addTo(marks);lmap.fitBounds(path,{padding:[30,30],maxZoom:15})}
 }
 let searching=false;
 async function searchOsm(q){
@@ -282,7 +329,7 @@ function showDetail(it,i){
 }
 function renderView(){
  const n=count(),H=56;
- $("vTitle").textContent=data.title||"여행";document.title=data.title||"여행";
+ $("vTitle").textContent=data.title||"여행";$("vNights").textContent=n===1?"당일 여행":(n-1)+"박 "+n+"일";document.title=data.title||"여행";
  $("vDates").textContent=data.start.slice(0,4)+"년 "+nice(data.start)+" ~ "+nice(data.end);
  const now=new Date(),left=gap(iso(new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))),data.start);
  $("dday").textContent=left>0?"D-"+left:left===0?"D-DAY":"";
@@ -336,7 +383,7 @@ function draw(){
   const pos=new kakao.maps.LatLng(it.lat,it.lng);path.push(pos);bounds.extend(pos);
   layers.push(new kakao.maps.CustomOverlay({map,position:pos,content:el("div",{className:"pin",textContent:label(data.days[day],it),title:it.name})}));
  });
- if(path.length){layers.push(new kakao.maps.Polyline({map,path,strokeWeight:3,strokeColor:"#12698f",strokeOpacity:.7}));map.setBounds(bounds)}
+ if(path.length){layers.push(new kakao.maps.Polyline({map,path,strokeWeight:3,strokeColor:"#c2500a",strokeOpacity:.7}));map.setBounds(bounds)}
 }
 
 function addMove(list,target,move,travel){
