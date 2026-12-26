@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>강릉 여행 1월 7일부터 9일</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f3f6f8;color:#1d2b36}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 10px}
+.sub{color:#5a6b78;margin:0 0 12px}
+section,details{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+.tabs{display:flex;gap:6px;margin-bottom:10px;position:sticky;top:0;background:#f3f6f8;padding:6px 0;z-index:10}
+.tabs button{flex:1}
+button{font:inherit;border:1px solid #c9d5de;background:#fff;color:inherit;border-radius:8px;padding:9px 10px;cursor:pointer}
+button.on,button.primary{background:#12698f;border-color:#12698f;color:#fff}
+input,textarea{font:inherit;width:100%;border:1px solid #c9d5de;border-radius:8px;padding:9px}
+#map{height:320px;border-radius:12px;background:#dfe8ee;margin-bottom:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:#4a5c69}
+.row{display:flex;gap:6px;margin-bottom:8px}.row>*{min-width:0}
+ol{list-style:none;padding:0;margin:0}
+li{border-top:1px solid #e6edf1;padding:10px 0}
+.top{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.num{flex:0 0 26px;height:26px;border-radius:50%;background:#12698f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+select{font:inherit;border:1px solid #c9d5de;border-radius:8px;padding:8px 6px;background:#fff;color:inherit}
+select:disabled{opacity:.4}
+.times{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:8px}
+.times>span,.times label{display:flex;gap:4px;align-items:center}
+.times input[type=checkbox]{width:auto}
+.warn{color:#b3261e;font-size:13px}
+.name{font-weight:600;flex:1;min-width:0}
+.acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.acts button,.acts a{font-size:13px;padding:5px 9px;border:1px solid #c9d5de;border-radius:8px;text-decoration:none;color:#12698f}
+.pin{background:#12698f;color:#fff;border:2px solid #fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 1px 4px #0006}
+#results button{display:block;width:100%;text-align:left;margin-bottom:4px}
+small{color:#5a6b78}
+summary{font-weight:600;cursor:pointer}
+label.chk{display:flex;gap:8px;padding:5px 0}label.chk input{width:auto}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;background:#1d2b36;color:#fff;border-radius:10px;padding:12px;text-align:center;z-index:30}
+.acts button.danger{background:#b3261e;border-color:#b3261e;color:#fff}
+[hidden]{display:none!important}
+body{padding-bottom:76px}
+.bottom{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dde5ea;z-index:20}
+.bottom button{flex:1}
+#toast{bottom:84px}
+.field{display:block;margin-bottom:8px}.field input{margin-top:4px}
+#tt{overflow-x:auto}
+.grid{display:grid;min-width:100%}
+.hd{text-align:center;font-weight:600;font-size:13px;padding:6px 2px;border-bottom:2px solid #12698f}
+.axis{position:sticky;left:0;background:#fff;z-index:3}
+.axis span{position:absolute;right:4px;font-size:12px;color:#5a6b78}
+.col{position:relative;border-left:1px solid #e6edf1;background:repeating-linear-gradient(to bottom,#e6edf1 0 1px,transparent 1px 56px)}
+.ev{position:absolute;overflow:hidden;text-align:left;padding:2px 5px;font-size:12px;line-height:1.3;border:1px solid #fff;border-radius:7px}
+.c0{background:#d5ecf6}.c1{background:#fde6c8}.c2{background:#dcefd6}.c3{background:#eadcf5}.c4{background:#fbdada}
+.ev.open{border:1px dashed #5a6b78}
+.ev b{display:block;font-weight:600}
+.pre{white-space:pre-wrap;margin:0}
+#detail a{color:#12698f}
+</style>
+</head>
+<body>
+<main>
+<div id="view">
+<h1 id="vTitle"></h1>
+<p class="sub"><span id="vDates"></span> <b id="dday"></b></p>
+<nav class="tabs" id="vTabs"></nav>
+<div id="map"></div>
+<section>
+<h2>전체 타임테이블</h2>
+<div id="tt"></div>
+<p id="untimed"></p>
+<small>칸을 누르면 상세 정보가 나와요. 점선은 종료 시간이 없는 일정이에요.</small>
+</section>
+<section id="detail" hidden></section>
+<section><h2>교통편 · 숙소</h2><p id="vBooking" class="pre"></p></section>
+</div>
+
+<div id="edit" hidden>
+<section>
+<h2>여행 정보</h2>
+<label class="field">여행 이름<input id="title" maxlength="40"></label>
+<div class="row"><label class="field" style="flex:1">시작일<input id="start" type="date"></label><label class="field" style="flex:1">종료일<input id="end" type="date"></label></div>
+<small>최대 5일까지 등록할 수 있어요. 기간을 줄여도 일정은 지워지지 않아요.</small>
+</section>
+<nav class="tabs" id="tabs"></nav>
+<section>
+<h2>일정 수정</h2>
+<ol id="list"></ol>
+</section>
+
+<section>
+<h2>장소 추가</h2>
+<div class="row"><input id="newName" placeholder="장소 이름"></div>
+<div id="newTimes"></div>
+<div class="row"><button id="searchBtn" style="flex:1">지도에서 검색</button><button id="addBtn" class="primary" style="flex:1">이름만 추가</button></div>
+<div id="results"></div>
+</section>
+
+<section>
+<h2>교통편 · 숙소 메모</h2>
+<textarea id="booking" rows="4" placeholder="예: 가는 편, 숙소 이름, 체크인 시간"></textarea>
+</section>
+
+<details>
+<summary>지도 키 설정 · 백업</summary>
+<p><small>키가 없으면 OpenStreetMap을 써요. 카카오 JavaScript 키를 넣으면 카카오 지도로 바뀌어요. 키는 이 브라우저에만 저장되고 백업 파일에는 들어가지 않아요.</small></p>
+<div class="row"><input id="key" placeholder="JavaScript 키"><button id="saveKey" style="flex:0 0 auto">저장</button></div>
+<div class="row"><button id="exportBtn" style="flex:1">백업 내보내기</button><button id="importBtn" style="flex:1">백업 불러오기</button></div>
+<input id="file" type="file" accept=".json" hidden>
+</details>
+</div>
+</main>
+<div id="toast" role="status" hidden></div>
+<nav class="bottom"><button id="goView">메인</button><button id="goEdit">수정</button></nav>
+<script>
+const $=id=>document.getElementById(id);
+const MAX=5,WEEK="일월화수목금토";
+const mk=(time,name,memo="")=>({time,name,memo});
+const initial={
+ days:[
+  [mk("12:00","강릉역","도착 (예시 시간)"),mk("13:00","강릉중앙시장","점심"),mk("15:30","안목해변","커피거리")],
+  [mk("09:30","초당순두부마을","아침"),mk("11:00","오죽헌"),mk("14:00","아르떼뮤지엄 강릉"),mk("16:00","경포해변")],
+  [mk("09:00","정동진역","바다 산책"),mk("12:00","점심"),mk("14:00","강릉역","귀가 (예시 시간)")]
+ ],
+ booking:"",
+ title:"강릉 여행",start:"2027-01-07",end:"2027-01-09"
+};
+function read(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function write(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function valid(d){return d&&Array.isArray(d.days)&&d.days.length>0&&d.days.length<=MAX&&d.days.every(Array.isArray)}
+const toDate=s=>new Date(s+"T00:00:00Z"),iso=d=>d.toISOString().slice(0,10);
+const shift=(s,n)=>iso(new Date(toDate(s).getTime()+n*864e5));
+const gap=(a,b)=>Math.round((toDate(b)-toDate(a))/864e5);
+const nice=s=>{const d=toDate(s);return (d.getUTCMonth()+1)+"/"+d.getUTCDate()+"("+WEEK[d.getUTCDay()]+")"};
+const count=()=>gap(data.start,data.end)+1;
+function fix(d){
+ const out={title:typeof d.title==="string"?d.title:initial.title,start:d.start||initial.start,end:d.end||initial.end,booking:d.booking||"",days:d.days.slice()};
+ while(out.days.length<MAX)out.days.push([]);
+ return out;
+}
+let data=initial;
+try{const s=JSON.parse(read("gn-trip"));if(valid(s))data=s}catch(e){}
+data=fix(data);
+let day=0,map=null,places=null,layers=[],warned=false;
+
+let toastTimer,lmap=null,marks=null;
+const CDN="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+function loadOsm(){
+ $("map").textContent="지도를 불러오는 중이에요.";
+ document.head.append(el("link",{rel:"stylesheet",href:CDN+"leaflet.css"}));
+ document.head.append(el("script",{src:CDN+"leaflet.js",
+  onerror(){$("map").textContent="이 화면에서는 지도를 불러올 수 없어요. 파일을 브라우저에서 열거나 웹에 올려 주세요."},
+  onload(){
+   $("map").textContent="";$("map").style.padding="0";$("map").style.display="block";$("map").style.zIndex=0;
+   lmap=L.map("map").setView([37.7519,128.8761],11);
+   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap"}).addTo(lmap);
+   marks=L.layerGroup().addTo(lmap);draw();
+  }}));
+}
+function drawOsm(){
+ if(!lmap)return;
+ marks.clearLayers();const path=[];
+ data.days[day].forEach((it,i)=>{
+  if(it.lat==null)return;
+  path.push([it.lat,it.lng]);
+  L.marker([it.lat,it.lng],{title:it.name,icon:L.divIcon({className:"",iconSize:[28,28],html:'<div class="pin">'+(i+1)+'</div>'})}).addTo(marks);
+ });
+ if(path.length){L.polyline(path,{color:"#12698f",weight:3}).addTo(marks);lmap.fitBounds(path,{padding:[30,30],maxZoom:15})}
+}
+let searching=false;
+async function searchOsm(q){
+ if(searching)return;searching=true;
+ const note=t=>$("results").replaceChildren(el("small",{textContent:t}));
+ note("검색 중이에요.");
+ try{
+  const res=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=kr&accept-language=ko&viewbox=128.6,37.95,129.15,37.5&q="+encodeURIComponent(q));
+  if(!res.ok)throw 0;
+  const list=await res.json();
+  if(!list.length)note("검색 결과가 없어요. 짧은 이름이나 주소로 다시 찾거나 '이름만 추가'를 눌러 주세요.");
+  else $("results").replaceChildren(...list.map(p=>{
+   const name=p.name||p.display_name.split(",")[0];
+   return el("button",{textContent:name+" · "+p.display_name,onclick(){add({...draft,name,memo:"",address:p.display_name,lat:+p.lat,lng:+p.lon})}})}));
+ }catch(e){note("이 화면에서는 검색이 안 돼요. 파일을 브라우저에서 열거나 웹에 올려 주세요.")}
+ finally{setTimeout(()=>searching=false,1000)}
+}
+function toast(msg){$("toast").textContent=msg;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3000)}
+function twice(btn,ask,run){
+ if(btn.dataset.armed){delete btn.dataset.armed;btn.textContent=btn.dataset.label;btn.classList.remove("danger");return run()}
+ const label=btn.textContent;btn.dataset.armed=1;btn.dataset.label=label;btn.textContent=ask;btn.classList.add("danger");
+ setTimeout(()=>{if(btn.dataset.armed){delete btn.dataset.armed;btn.textContent=label;btn.classList.remove("danger")}},3000);
+}
+function save(){
+ if(!write("gn-trip",JSON.stringify(data))&&!warned){warned=true;toast("이 브라우저에서는 저장이 안 돼요. 백업 내보내기를 이용하세요.")}
+}
+function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+const pad=n=>String(n).padStart(2,"0");
+function picker(value,label,onset){
+ let [h,m]=value?value.split(":"):["",""];
+ const opts=(list,cur,blank)=>{
+  if(cur&&!list.includes(cur))list=[...list,cur].sort();
+  const sel=el("select",{},el("option",{value:"",textContent:blank}),...list.map(v=>el("option",{value:v,textContent:v})));
+  sel.value=cur;return sel};
+ const hs=opts([...Array(24)].map((_,i)=>pad(i)),h,"시");
+ const ms=opts([0,10,20,30,40,50].map(pad),m,"분");
+ hs.ariaLabel=label+" 시";ms.ariaLabel=label+" 분";
+ hs.onchange=ms.onchange=()=>{
+  if(hs.value&&!ms.value)ms.value="00";
+  onset(hs.value?hs.value+":"+ms.value:"")};
+ return el("span",{},hs,":",ms);
+}
+function timeRow(it,changed){
+ const end=picker(it.end||"","종료",v=>{it.end=v;changed()});
+ end.querySelectorAll("select").forEach(x=>x.disabled=!it.useEnd);
+ const box=el("input",{type:"checkbox",checked:!!it.useEnd,onchange(){it.useEnd=this.checked;changed()}});
+ const row=el("div",{className:"times"},el("span",{},"시작 ",picker(it.time,"시작",v=>{it.time=v;changed()})),el("span",{},el("label",{},box,"종료"),end));
+ if(it.useEnd&&it.time&&it.end&&it.end<it.time)row.append(el("span",{className:"warn",textContent:"종료가 시작보다 빨라요"}));
+ return row;
+}
+let draft={time:"",end:"",useEnd:false};
+function renderDraft(){$("newTimes").replaceChildren(timeRow(draft,renderDraft))}
+function sort(){data.days[day].sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"))}
+
+function render(){
+ sort();
+ if(day>=count())day=count()-1;
+ for(const id of ["tabs","vTabs"])$(id).replaceChildren(...[...Array(count())].map((_,i)=>el("button",{textContent:(i+1)+"일차",title:nice(shift(data.start,i)),className:i===day?"on":"",onclick(){day=i;$("results").replaceChildren();render()}})));
+ $("list").replaceChildren(...data.days[day].map((it,i)=>{
+  const times=timeRow(it,()=>{save();render()});
+  const memo=el("input",{value:it.memo,placeholder:"메모",oninput(){it.memo=this.value;save()}});
+  const link=el("a",{textContent:"네이버 지도",target:"_blank",rel:"noopener",href:"https://map.naver.com/p/search/"+encodeURIComponent(it.name.includes("강릉")?it.name:"강릉 "+it.name)});
+  const acts=el("div",{className:"acts"},
+   link,
+   el("button",{textContent:"이름 수정",onclick(){
+    const input=el("input",{value:it.name,ariaLabel:"장소 이름"});
+    input.onchange=()=>{const n=input.value.trim();if(n&&n!==it.name){it.name=n;delete it.address;delete it.lat;delete it.lng;delete it.tried;save()}render()};
+    input.onkeydown=e=>{if(e.key==="Enter")input.blur()};
+    input.onblur=()=>setTimeout(()=>{if(input.isConnected)render()});
+    this.closest("li").querySelector(".name").replaceChildren(input);input.focus()}}),
+   el("button",{textContent:"삭제",onclick(){twice(this,"한 번 더 누르면 삭제",()=>{data.days[day].splice(data.days[day].indexOf(it),1);save();render();toast("삭제했어요.")})}}));
+  return el("li",{},el("div",{className:"top"},el("span",{className:"num",textContent:i+1}),el("span",{className:"name",textContent:it.name})),el("small",{textContent:it.address||""}),times,memo,acts);
+ }));
+ renderView();draw();
+}
+const mins=t=>+t.slice(0,2)*60+ +t.slice(3);
+const clock=m=>pad(Math.floor(m/60))+":"+pad(m%60);
+const naver=n=>"https://map.naver.com/p/search/"+encodeURIComponent(n.includes("강릉")?n:"강릉 "+n);
+const range=it=>it.time?it.time+(it.useEnd&&it.end>it.time?" ~ "+it.end:""):"시간 미정";
+function showDetail(it,i){
+ const box=$("detail");box.hidden=false;
+ const go=el("button",{textContent:"지도에서 보기",onclick(){
+  if(day!==i){day=i;render();showDetail(it,i)}
+  if(it.lat==null||(!map&&!lmap))return toast("지도에 표시할 위치가 없어요.");
+  if(map)map.panTo(new kakao.maps.LatLng(it.lat,it.lng));else lmap.setView([it.lat,it.lng],15);
+  $("map").scrollIntoView({behavior:"smooth",block:"center"})}});
+ box.replaceChildren(el("h2",{textContent:it.name}),el("p",{textContent:(i+1)+"일차 "+nice(shift(data.start,i))+" · "+range(it)}),
+  el("p",{textContent:it.address||""}),el("p",{className:"pre",textContent:it.memo||""}),
+  el("div",{className:"row"},go,el("a",{textContent:"네이버 지도",href:naver(it.name),target:"_blank",rel:"noopener"})));
+}
+function renderView(){
+ const n=count(),H=56;
+ $("vTitle").textContent=data.title||"여행";document.title=data.title||"여행";
+ $("vDates").textContent=data.start.slice(0,4)+"년 "+nice(data.start)+" ~ "+nice(data.end);
+ const now=new Date(),left=gap(iso(new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))),data.start);
+ $("dday").textContent=left>0?"D-"+left:left===0?"D-DAY":"";
+ $("vBooking").textContent=data.booking||"아직 적은 내용이 없어요.";
+ $("detail").hidden=true;
+ const days=data.days.slice(0,n).map(list=>list.filter(x=>x.time).map(it=>{
+  const s=mins(it.time),open=!(it.useEnd&&it.end>it.time);
+  const e=Math.min(open?s+60:mins(it.end),1440);
+  return {it,s,e,open,bottom:Math.max(e,s+30)};
+ }).sort((a,b)=>a.s-b.s));
+ const all=days.flat();
+ const from=all.length?Math.floor(Math.min(...all.map(x=>x.s))/60):9;
+ const to=all.length?Math.ceil(Math.max(...all.map(x=>x.bottom))/60):18;
+ const height=(to-from)*H+"px";
+ const grid=el("div",{className:"grid"});
+ grid.style.gridTemplateColumns="44px repeat("+n+",minmax(92px,1fr))";
+ grid.append(el("div",{className:"hd axis"}),...days.map((_,i)=>el("div",{className:"hd",textContent:(i+1)+"일차 "+nice(shift(data.start,i))})));
+ const axis=el("div",{className:"axis"});axis.style.height=height;
+ for(let h=from;h<to;h++){const t=el("span",{textContent:pad(h)+":00"});t.style.top=(h-from)*H+"px";axis.append(t)}
+ grid.append(axis);
+ days.forEach((list,i)=>{
+  const col=el("div",{className:"col"});col.style.height=height;
+  let group=[],lanes=[],until=0;
+  const flush=()=>{group.forEach(x=>{
+   const b=el("button",{className:"ev c"+i+(x.open?" open":""),ariaLabel:(i+1)+"일차 "+range(x.it)+" "+x.it.name,onclick(){showDetail(x.it,i);$("detail").scrollIntoView({behavior:"smooth",block:"nearest"})}},
+    el("b",{textContent:x.it.name}),clock(x.s)+(x.open?"":"~"+clock(x.e)));
+   Object.assign(b.style,{top:(x.s/60-from)*H+"px",height:(x.bottom-x.s)/60*H+"px",left:x.lane*100/lanes.length+"%",width:100/lanes.length+"%"});
+   col.append(b)});group=[];lanes=[]};
+  list.forEach(x=>{
+   if(x.s>=until)flush();
+   let l=lanes.findIndex(end=>end<=x.s);if(l<0)l=lanes.length;
+   lanes[l]=x.bottom;x.lane=l;group.push(x);until=Math.max(until,x.bottom);
+  });
+  flush();grid.append(col);
+ });
+ $("tt").replaceChildren(grid);
+ const loose=data.days.slice(0,n).flatMap((l,i)=>l.filter(x=>!x.time).map(it=>el("button",{textContent:(i+1)+"일차 · "+it.name,onclick(){showDetail(it,i)}})));
+ $("untimed").replaceChildren(...(loose.length?["시간 미정: ",...loose]:[]));
+}
+
+function draw(){
+ if(!map)return drawOsm();
+ layers.forEach(l=>l.setMap(null));layers=[];
+ const bounds=new kakao.maps.LatLngBounds(),path=[],shown=day;
+ data.days[day].forEach((it,i)=>{
+  if(it.lat==null){
+   if(!it.tried&&it.name!=="점심"){it.tried=true;places.keywordSearch(it.name.includes("강릉")?it.name:"강릉 "+it.name,(r,st)=>{
+    if(st===kakao.maps.services.Status.OK){it.lat=+r[0].y;it.lng=+r[0].x;save();if(shown===day)draw()}})}
+   return;
+  }
+  const pos=new kakao.maps.LatLng(it.lat,it.lng);path.push(pos);bounds.extend(pos);
+  layers.push(new kakao.maps.CustomOverlay({map,position:pos,content:el("div",{className:"pin",textContent:i+1,title:it.name})}));
+ });
+ if(path.length){layers.push(new kakao.maps.Polyline({map,path,strokeWeight:3,strokeColor:"#12698f",strokeOpacity:.7}));map.setBounds(bounds)}
+}
+
+function add(item){
+ data.days[day].push(item);save();
+ $("newName").value="";draft={time:"",end:"",useEnd:false};renderDraft();$("results").replaceChildren();render();
+}
+$("addBtn").onclick=()=>{const n=$("newName").value.trim();if(n)add({...draft,name:n,memo:""});else $("newName").focus()};
+$("searchBtn").onclick=()=>{
+ const q=$("newName").value.trim();
+ if(!q)return $("newName").focus();
+ if(!read("gn-kakao-key"))return searchOsm(q);
+ if(!places)return toast("지도를 아직 불러오지 못했어요.");
+ places.keywordSearch(q.includes("강릉")?q:"강릉 "+q,(r,st)=>{
+  if(st!==kakao.maps.services.Status.OK)return $("results").replaceChildren(el("small",{textContent:"검색 결과가 없어요."}));
+  $("results").replaceChildren(...r.slice(0,5).map(p=>el("button",{textContent:p.place_name+" · "+(p.road_address_name||p.address_name),
+   onclick(){add({...draft,name:p.place_name,memo:"",lat:+p.y,lng:+p.x})}})));
+ });
+};
+
+function loadMap(){
+ const key=read("gn-kakao-key");
+ if(!key)return loadOsm();
+ $("key").value=key;$("map").textContent="지도를 불러오는 중이에요.";
+ const fail=()=>{$("map").textContent="지도를 불러오지 못했어요. 키, 등록한 웹 주소, 카카오맵 사용 설정을 확인해 주세요."};
+ document.head.append(el("script",{src:"https://dapi.kakao.com/v2/maps/sdk.js?libraries=services&autoload=false&appkey="+encodeURIComponent(key),onerror:fail,
+  onload(){kakao.maps.load(()=>{
+   $("map").textContent="";$("map").style.padding="0";$("map").style.display="block";
+   map=new kakao.maps.Map($("map"),{center:new kakao.maps.LatLng(37.7519,128.8761),level:8});
+   places=new kakao.maps.services.Places();draw();
+  })}}));
+}
+
+$("saveKey").onclick=()=>{if(write("gn-kakao-key",$("key").value.trim()))location.reload();else toast("이 브라우저에서는 저장이 안 돼요.")};
+function fillForm(){$("title").value=data.title;$("start").value=data.start;$("end").value=data.end;$("booking").value=data.booking}
+$("booking").oninput=e=>{data.booking=e.target.value;save();renderView()};
+$("title").oninput=e=>{data.title=e.target.value;save();renderView()};
+function setDates(start,end){
+ if(gap(start,end)<0){end=start;toast("종료일은 시작일보다 빠를 수 없어요.")}
+ if(gap(start,end)>MAX-1){end=shift(start,MAX-1);toast("최대 5일까지만 등록할 수 있어요.")}
+ data.start=start;data.end=end;save();fillForm();render();
+}
+$("start").onchange=e=>{if(e.target.value)setDates(e.target.value,shift(e.target.value,count()-1));else fillForm()};
+$("end").onchange=e=>{if(e.target.value)setDates(data.start,e.target.value);else fillForm()};
+function screen(editing){
+ $("view").hidden=editing;$("edit").hidden=!editing;
+ $("goView").className=editing?"":"on";$("goEdit").className=editing?"on":"";
+ window.scrollTo(0,0);
+ if(!editing){if(map){map.relayout()}if(lmap)lmap.invalidateSize();draw()}
+}
+$("goView").onclick=()=>screen(false);$("goEdit").onclick=()=>screen(true);
+$("exportBtn").onclick=()=>{
+ const a=el("a",{href:URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"})),download:"gangneung-backup.json"});
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$("importBtn").onclick=function(){twice(this,"지금 일정을 덮어써요. 한 번 더",()=>$("file").click())};
+$("file").onchange=async e=>{
+ try{const d=JSON.parse(await e.target.files[0].text());if(!valid(d))throw 0;
+  data=fix(d);save();fillForm();render();toast("백업을 불러왔어요.")
+ }catch(err){toast("백업 파일을 읽지 못했어요.")}
+ e.target.value="";
+};
+fillForm();screen(false);render();renderDraft();loadMap();
+</script>
+</body>
+</html>
