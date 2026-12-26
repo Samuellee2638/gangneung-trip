@@ -122,6 +122,8 @@ li.moving .num{background:#8495a2}
 <div id="toast" role="status" hidden></div>
 <nav class="bottom"><button id="goView">메인</button><button id="goEdit">수정</button></nav>
 <script>
+// 카카오 JavaScript 키를 아래 따옴표 안에 붙여넣으세요. (REST API 키, Admin 키는 넣지 마세요)
+const KAKAO_KEY="b386b88209d4df5c923dfa07e214675f";
 const $=id=>document.getElementById(id);
 const MAX=5,WEEK="일월화수목금토";
 const mk=(time,name,memo="")=>({time,name,memo});
@@ -135,6 +137,7 @@ const initial={
  title:"강릉 여행",start:"2027-01-07",end:"2027-01-09"
 };
 function read(k){try{return localStorage.getItem(k)}catch(e){return null}}
+const kakaoKey=()=>KAKAO_KEY.trim()||read("gn-kakao-key");
 function write(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
 function valid(d){return d&&Array.isArray(d.days)&&d.days.length>0&&d.days.length<=MAX&&d.days.every(Array.isArray)}
 const toDate=s=>new Date(s+"T00:00:00Z"),iso=d=>d.toISOString().slice(0,10);
@@ -360,7 +363,7 @@ $("addBtn").onclick=()=>{const n=$("newName").value.trim();if(n)add({...draft,na
 $("searchBtn").onclick=()=>{
  const q=$("newName").value.trim();
  if(!q)return $("newName").focus();
- if(!read("gn-kakao-key"))return searchOsm(q);
+ if(!kakaoKey())return searchOsm(q);
  if(!places)return toast("지도를 아직 불러오지 못했어요.");
  places.keywordSearch(q.includes("강릉")?q:"강릉 "+q,(r,st)=>{
   if(st!==kakao.maps.services.Status.OK)return $("results").replaceChildren(el("small",{textContent:"검색 결과가 없어요."}));
@@ -370,7 +373,7 @@ $("searchBtn").onclick=()=>{
 };
 
 function loadMap(){
- const key=read("gn-kakao-key");
+ const key=kakaoKey();
  if(!key)return loadOsm();
  $("key").value=key;$("map").textContent="지도를 불러오는 중이에요.";
  const fail=()=>{$("map").textContent="지도를 불러오지 못했어요. 키, 등록한 웹 주소, 카카오맵 사용 설정을 확인해 주세요."};
